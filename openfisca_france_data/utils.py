@@ -20,9 +20,15 @@ def stringify_mixed_object_columns(df):
 
     PyTables cannot map such columns to C types and pickles them, which is slow
     and triggers a PerformanceWarning when writing to HDF.
+
+    Also handles str columns with missing values (str + NaN): PyTables infers them
+    with skipna=False and sees "mixed". Numeric columns with NaN are left untouched.
     """
     for column in df.select_dtypes(include = "object").columns:
-        if pd.api.types.infer_dtype(df[column], skipna = True).startswith("mixed"):
+        inferred = pd.api.types.infer_dtype(df[column], skipna = True)
+        if inferred.startswith("mixed") or (
+                inferred == "string" and pd.api.types.infer_dtype(df[column], skipna = False) != "string"
+                ):
             df[column] = df[column].astype("string")
     return df
 

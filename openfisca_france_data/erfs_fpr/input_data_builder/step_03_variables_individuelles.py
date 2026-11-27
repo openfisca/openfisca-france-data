@@ -13,7 +13,7 @@ from openfisca_france_data.smic import (
     smic_annuel_net_by_year,
     smic_annuel_imposable_by_year,
     )
-from openfisca_france_data.utils import assert_dtype
+from openfisca_france_data.utils import assert_dtype, stringify_mixed_object_columns
 from openfisca_survey_manager.temporary import temporary_store_decorator
 
 log = logging.getLogger(__name__)
@@ -59,7 +59,7 @@ def build_variables_individuelles(temporary_store = None, year = None):
     assert 'salaire_de_base' in individus.columns , 'salaire de base not in individus'
     assert 'traitement_indiciaire_brut' in individus.columns , 'traitement indiciaire brut not in individus'
     assert 'primes_fonction_publique' in individus.columns , 'primes fonction publique not in individus'
-    temporary_store['individus_{}'.format(year)] = individus
+    temporary_store['individus_{}'.format(year)] = stringify_mixed_object_columns(individus)
     return individus
 
 
