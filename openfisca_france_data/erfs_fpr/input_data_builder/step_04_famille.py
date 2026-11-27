@@ -830,6 +830,8 @@ def famille_7(base = None, famille = None, indivi = None, kind = 'erfs_fpr',
     log.info(" [7] Sauvegarde de la table famille")
 
     log.info(" [7.1] Mise en forme finale")
+    # Defragment: famille is built through many successive column insertions upstream
+    famille = famille.copy()
     famille['chef'] = (famille.noifam == (100 * famille.ident + famille.noi))
     assert_dtype(famille.chef, "bool")
 
