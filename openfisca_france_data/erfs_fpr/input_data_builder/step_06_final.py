@@ -11,6 +11,7 @@ try:
 except ImportError:
     # openfisca-survey-manager >= 6.5.0 a déplacé ce module dans `openfisca_survey_manager.tests`,
     # dont l'import exige openfisca_country_template : on embarque ici une copie de la fonction.
+    # A retirer quand https://github.com/openfisca/openfisca-survey-manager/issues/399 sera corrigée
     import configparser
     from pathlib import Path
 
