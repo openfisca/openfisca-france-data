@@ -2,6 +2,7 @@
 import gc
 import logging
 import numpy as np
+import pandas as pd
 
 from openfisca_survey_manager.temporary import temporary_store_decorator  # type: ignore
 from openfisca_france_data.erfs.input_data_builder.step_01_pre_processing import (
@@ -11,6 +12,18 @@ from openfisca_survey_manager.survey_collections import SurveyCollection  # type
 
 
 log = logging.getLogger(__name__)
+
+
+def stringify_mixed_object_columns(df):
+    """Cast object columns holding mixed types (e.g. str and int) to the nullable "string" dtype.
+
+    PyTables cannot map such columns to C types and pickles them, which is slow
+    and triggers a PerformanceWarning when writing to the HDF temporary store.
+    """
+    for column in df.select_dtypes(include = "object").columns:
+        if pd.api.types.infer_dtype(df[column], skipna = True).startswith("mixed"):
+            df[column] = df[column].astype("string")
+    return df
 
 def build_table_by_name(year, erfs_fpr_survey_collection):
     """Infer names of the survey and data tables."""
@@ -123,7 +136,7 @@ def build_merged_dataframes(temporary_store = None, year = None):
         menages.rename(columns = {'rev_fonciers':'rev_fonciers_bruts'}, inplace = True)
 
     # store household table
-    temporary_store[f"menages_{year}"] = menages
+    temporary_store[f"menages_{year}"] = stringify_mixed_object_columns(menages)
     tables_to_delete = ['eec_menage', 'fpr_menage', 'menages']
     for var in tables_to_delete:
         if var in globals():
@@ -131,7 +144,7 @@ def build_merged_dataframes(temporary_store = None, year = None):
     gc.collect()
 
     # store individual-level table
-    temporary_store[f"individus_{year}_post_01"] = individus
+    temporary_store[f"individus_{year}_post_01"] = stringify_mixed_object_columns(individus)
     tables_to_delete = ['eec_individu', 'fpr_individu']
     for var in tables_to_delete:
         if var in globals():
