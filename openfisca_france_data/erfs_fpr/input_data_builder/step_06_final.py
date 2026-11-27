@@ -4,7 +4,11 @@ import pandas
 
 from openfisca_france_data.utils import (id_formatter, print_id, normalizes_roles_in_entity)
 from openfisca_survey_manager.temporary import temporary_store_decorator  # type: ignore
-from openfisca_survey_manager.input_dataframe_generator import set_table_in_survey  # type: ignore
+try:
+    # openfisca-survey-manager >= 6.5.0 a déplacé ce module dans `tests`
+    from openfisca_survey_manager.tests.input_dataframe_generator import set_table_in_survey  # type: ignore
+except ImportError:
+    from openfisca_survey_manager.input_dataframe_generator import set_table_in_survey  # type: ignore
 
 log = logging.getLogger(__name__)
 
