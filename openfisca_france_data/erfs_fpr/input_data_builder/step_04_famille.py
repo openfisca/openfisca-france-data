@@ -213,10 +213,10 @@ def famille_1(indivi = None, kind = 'erfs_fpr', enfants_a_naitre = None, skip_en
     base['jeune_eligible_rsa'] = base.agepf >= AGE_RSA
 
     if kind == 'erfs_fpr':
-        base['salaire_de_base'].fillna(0, inplace = True)
+        base['salaire_de_base'] = base['salaire_de_base'].fillna(0)
         base['smic55'] = base.salaire_de_base >= (smic * 151 * 12 * 0.55)  # 55% du smic mensuel brut
     else:
-        base['ztsai'].fillna(0, inplace = True)
+        base['ztsai'] = base['ztsai'].fillna(0)
         base['smic55'] = base.ztsai >= (smic * 151 * 12 * 0.55)  # 55% du smic mensuel brut
 
     base['famille'] = 0

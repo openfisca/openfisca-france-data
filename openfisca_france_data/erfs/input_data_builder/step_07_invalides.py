@@ -160,7 +160,7 @@ def invalide(temporary_store = None, year = None):
     invalides.loc[:, 'alt'] = False
     invalides.loc[~(invalides.quifoy.isin([0, 1])), ["alt", "invalide"]] = foy_inv_pac[["alt", "invalide"]].copy().values
     invalides = invalides[["noindiv", "invalide", 'alt']].copy()
-    invalides['alt'].fillna(False, inplace = True)
+    invalides['alt'] = invalides['alt'].fillna(False)
 
     log.info(invalides.invalide.value_counts())
     # invalides = invalides.drop_duplicates(['noindiv', 'invalide', 'alt'], take_last = True)

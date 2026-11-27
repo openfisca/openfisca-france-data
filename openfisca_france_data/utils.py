@@ -301,7 +301,7 @@ NaN are present : {}
                 dataframe[serie_name] = serie.astype('bool', copy = True)
                 rectified_series.append(serie_name)
             # Nombre 01-99
-            elif serie.dropna().str.match("\d\d$").all():
+            elif serie.dropna().str.match(r"\d\d$").all():
                 if serie.isnull().any():
                     serie = serie.fillna(0)
                 dataframe[serie_name] = serie.astype('int', copy = True)
@@ -339,7 +339,7 @@ def set_variables_default_value(dataframe, year, tax_benefit_system = openfisca_
 
     for column_name, column in tax_benefit_system.variables.items():
         if column_name in dataframe.columns:
-            dataframe[column_name].fillna(column.default_value, inplace = True)
+            dataframe[column_name] = dataframe[column_name].fillna(column.default_value)
             dataframe[column_name] = dataframe[column_name].astype(column.dtype)
 
 

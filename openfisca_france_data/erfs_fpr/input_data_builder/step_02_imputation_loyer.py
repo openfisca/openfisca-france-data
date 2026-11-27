@@ -552,7 +552,7 @@ def create_comparable_logement_data_frame(temporary_store = None, year = None):
     logement_menage.rename(columns = {'idlog': 'ident'}, inplace = True)
 
     for revenus in ['mrcho', 'mrret', 'mrsal', 'mrtns']:
-        logement_menage[revenus].fillna(0, inplace = True)
+        logement_menage[revenus] = logement_menage[revenus].fillna(0)
 
     logement_menage['revtot'] = (
         logement_menage.mrcho +

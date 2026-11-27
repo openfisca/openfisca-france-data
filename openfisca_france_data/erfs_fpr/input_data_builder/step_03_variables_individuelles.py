@@ -878,7 +878,7 @@ def create_contrat_de_travail(individus, period, salaire_type = 'imposable'):
             individus.loc[(individus[f"spr{suffix}"] == 4), f"sp{suffix}"] = 8 # Inactif pour cause d'invalidité
             individus.loc[(individus[f"spr{suffix}"] == 7), f"sp{suffix}"] = 9 # Autre situation 
             individus.loc[(individus[f"spr{suffix}"] == 9), f"sp{suffix}"] = 0 # Non renseigné
-            individus[f"sp{suffix}"].fillna(0, inplace=True) # Missing values  
+            individus[f"sp{suffix}"] = individus[f"sp{suffix}"].fillna(0) # Missing values  
 
 
     individus['nb_mois_salariat_annee'] = 0
@@ -929,7 +929,7 @@ def create_contrat_de_travail(individus, period, salaire_type = 'imposable'):
     temps_plein = individus.query('(contrat_de_travail == 0) & (salaire > 0)')
     # (temps_plein.salaire > smic).value_counts()
     # temps_plein.query('salaire < 15000').salaire.hist()
-    individus['heures_remunerees_volume'] = 0
+    individus['heures_remunerees_volume'] = 0.0
     # On bascule à temps partiel et on réajuste les heures des temps plein qui ne touche pas le smic
     temps_plein_sous_smic = (
         (individus.contrat_de_travail == 0) &

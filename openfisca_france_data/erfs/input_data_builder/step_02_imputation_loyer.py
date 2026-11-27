@@ -316,10 +316,10 @@ def create_comparable_logement_data_frame(temporary_store = None, year = None):
 
     logement_menage.rename(columns = {'idlog': 'ident'}, inplace = True)
 
-    logement_menage['mrcho'].fillna(0, inplace = True)
-    logement_menage['mrret'].fillna(0, inplace = True)
-    logement_menage['mrsal'].fillna(0, inplace = True)
-    logement_menage['mrtns'].fillna(0, inplace = True)
+    logement_menage['mrcho'] = logement_menage['mrcho'].fillna(0)
+    logement_menage['mrret'] = logement_menage['mrret'].fillna(0)
+    logement_menage['mrsal'] = logement_menage['mrsal'].fillna(0)
+    logement_menage['mrtns'] = logement_menage['mrtns'].fillna(0)
     logement_menage['revtot'] = (
         logement_menage['mrcho'] +
         logement_menage['mrret'] +
