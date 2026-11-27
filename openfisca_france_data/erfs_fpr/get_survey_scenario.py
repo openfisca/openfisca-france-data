@@ -184,6 +184,17 @@ def get_tax_benefit_system(
     return tax_benefit_system
 
 
+# Appelé quand *tax_benefit_system* et *reform* sont tous deux fournis :
+# *tax_benefit_system* est supposé déjà réformé, il est prioritaire.
+# Lève l'ambiguïté entre (TaxBenefitSystem, object) et (object, Reform).
+@dispatch(TaxBenefitSystem, Reform)  # noqa: F811
+def get_tax_benefit_system(
+        tax_benefit_system: TaxBenefitSystem,
+        reform: Reform,
+        ) -> TaxBenefitSystem:
+    return tax_benefit_system
+
+
 # Appelé quand *tax_benefit_system* est `None`, mais *reform* est une :class:`Reform`
 @dispatch(object, Reform)  # noqa: F811
 def get_tax_benefit_system(
