@@ -2,28 +2,17 @@
 import gc
 import logging
 import numpy as np
-import pandas as pd
 
 from openfisca_survey_manager.temporary import temporary_store_decorator  # type: ignore
 from openfisca_france_data.erfs.input_data_builder.step_01_pre_processing import (
     create_variable_locataire,
     )
 from openfisca_survey_manager.survey_collections import SurveyCollection  # type: ignore
+from openfisca_france_data.utils import stringify_mixed_object_columns
 
 
 log = logging.getLogger(__name__)
 
-
-def stringify_mixed_object_columns(df):
-    """Cast object columns holding mixed types (e.g. str and int) to the nullable "string" dtype.
-
-    PyTables cannot map such columns to C types and pickles them, which is slow
-    and triggers a PerformanceWarning when writing to the HDF temporary store.
-    """
-    for column in df.select_dtypes(include = "object").columns:
-        if pd.api.types.infer_dtype(df[column], skipna = True).startswith("mixed"):
-            df[column] = df[column].astype("string")
-    return df
 
 def build_table_by_name(year, erfs_fpr_survey_collection):
     """Infer names of the survey and data tables."""
