@@ -2,6 +2,7 @@ import logging
 import os
 
 import numpy
+import pandas as pd
 from pandas import Series
 
 import openfisca_france  # type: ignore
@@ -12,6 +13,24 @@ from openfisca_france_data import openfisca_france_tax_benefit_system
 
 
 log = logging.getLogger(__name__)
+
+
+def stringify_mixed_object_columns(df):
+    """Cast object columns holding mixed types (e.g. str and int) to the nullable "string" dtype.
+
+    PyTables cannot map such columns to C types and pickles them, which is slow
+    and triggers a PerformanceWarning when writing to HDF.
+
+    Also handles str columns with missing values (str + NaN): PyTables infers them
+    with skipna=False and sees "mixed". Numeric columns with NaN are left untouched.
+    """
+    for column in df.select_dtypes(include = "object").columns:
+        inferred = pd.api.types.infer_dtype(df[column], skipna = True)
+        if inferred.startswith("mixed") or (
+                inferred == "string" and pd.api.types.infer_dtype(df[column], skipna = False) != "string"
+                ):
+            df[column] = df[column].astype("string")
+    return df
 
 
 def assert_dtype(series, dtype_string):
@@ -282,7 +301,7 @@ NaN are present : {}
                 dataframe[serie_name] = serie.astype('bool', copy = True)
                 rectified_series.append(serie_name)
             # Nombre 01-99
-            elif serie.dropna().str.match("\d\d$").all():
+            elif serie.dropna().str.match(r"\d\d$").all():
                 if serie.isnull().any():
                     serie = serie.fillna(0)
                 dataframe[serie_name] = serie.astype('int', copy = True)
@@ -320,7 +339,7 @@ def set_variables_default_value(dataframe, year, tax_benefit_system = openfisca_
 
     for column_name, column in tax_benefit_system.variables.items():
         if column_name in dataframe.columns:
-            dataframe[column_name].fillna(column.default_value, inplace = True)
+            dataframe[column_name] = dataframe[column_name].fillna(column.default_value)
             dataframe[column_name] = dataframe[column_name].astype(column.dtype)
 
 

@@ -17,6 +17,7 @@ from openfisca_core import periods
 
 from openfisca_france_data.config import config
 from openfisca_france_data.erfs_fpr.get_survey_scenario import get_survey_scenario
+from openfisca_france_data.utils import stringify_mixed_object_columns
 
 
 log = logging.getLogger(__name__)
@@ -609,14 +610,15 @@ Filtres appliqués:
             for entity, dataframe in data_frame_by_entity.items():
                 if dataframe is None:
                     continue
+                dataframe = stringify_mixed_object_columns(dataframe)
                 try:
                     dataframe.to_hdf(
                         backup_path,
-                        f'{prefix}_{name}_{entity}',
+                        key = f'{prefix}_{name}_{entity}',
                         )
                 except NotImplementedError:
                     dataframe.to_hdf(
                         backup_path,
-                        f'{prefix}_{name}_{entity}',
-                        format = "table"
+                        key = f'{prefix}_{name}_{entity}',
+                        format = "table",
                         )

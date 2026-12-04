@@ -46,11 +46,22 @@ def liens_variables(year):
         if len(line)==2:
             text.append(line[0])
 
+    # Certaines variables de l'année `year` dépendent de variables d'autres périodes
+    # (ex : rfr<year - 1>). On ignore ces appels et tout leur sous-arbre :
+    # seules les dépendances de l'année simulée nous intéressent.
     indented_variables = list()
+    skip_below_indent = None
     for line in text:
         split_line = line.split("<")
-        assert len(split_line) == 2
-        assert split_line[1].startswith(str(year)), f"{split_line} doesn't start with {year}"
+        assert len(split_line) == 2, f"Ligne de trace inattendue : {line}"
+        indent = len(split_line[0]) - len(split_line[0].lstrip())
+        if skip_below_indent is not None:
+            if indent > skip_below_indent:
+                continue
+            skip_below_indent = None
+        if not split_line[1].startswith(str(year)):
+            skip_below_indent = indent
+            continue
         indented_variables += [split_line[0]]
 
     indent_max = 0

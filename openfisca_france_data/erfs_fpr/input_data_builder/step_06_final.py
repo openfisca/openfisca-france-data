@@ -4,9 +4,59 @@ import pandas
 
 from openfisca_france_data.utils import (id_formatter, print_id, normalizes_roles_in_entity)
 from openfisca_survey_manager.temporary import temporary_store_decorator  # type: ignore
-from openfisca_survey_manager.input_dataframe_generator import set_table_in_survey  # type: ignore
-
 log = logging.getLogger(__name__)
+
+try:
+    from openfisca_survey_manager.input_dataframe_generator import set_table_in_survey  # type: ignore
+except ImportError:
+    # openfisca-survey-manager >= 6.5.0 a déplacé ce module dans `openfisca_survey_manager.tests`,
+    # dont l'import exige openfisca_country_template : on embarque ici une copie de la fonction.
+    # A retirer quand https://github.com/openfisca/openfisca-survey-manager/issues/399 sera corrigée
+    import configparser
+    from pathlib import Path
+
+    from openfisca_core import periods  # type: ignore
+    from openfisca_survey_manager.paths import default_config_files_directory  # type: ignore
+    from openfisca_survey_manager.survey_collections import SurveyCollection  # type: ignore
+    from openfisca_survey_manager.surveys import Survey  # type: ignore
+
+    def set_table_in_survey(input_dataframe, entity, period, collection, survey_name, survey_label = None,
+            table_label = None, table_name = None, config_files_directory = default_config_files_directory):
+        period = periods.period(period)
+        if table_name is None:
+            table_name = entity + "_" + str(period)
+        if table_label is None:
+            table_label = f"Input data for entity {entity} at period {period}"
+
+        config_files_directory = Path(config_files_directory)
+        try:
+            survey_collection = SurveyCollection.load(collection = collection, config_files_directory = config_files_directory)
+        except (configparser.NoOptionError, configparser.NoSectionError, FileNotFoundError) as e:
+            log.warning(f"Collection {collection} could not be loaded ({e}), it will be created.")
+            survey_collection = SurveyCollection(name = collection, config_files_directory = config_files_directory)
+        try:
+            survey = survey_collection.get_survey(survey_name)
+        except AssertionError:
+            log.info(f"Survey {survey_name} does not exist, it will be created.")
+            survey = Survey(name = survey_name, label = survey_label or None, survey_collection = survey_collection)
+
+        if survey.hdf5_file_path is None:
+            directory_path = Path(survey.survey_collection.config.get("data", "output_directory"))
+            if not directory_path.is_dir():
+                log.warning(f"{directory_path} who should be the data directory does not exist: we create the directory")
+                directory_path.mkdir(parents = True, exist_ok = True)
+            survey.hdf5_file_path = directory_path / (survey.name + ".h5")
+
+        survey.insert_table(label = table_label, name = table_name, dataframe = input_dataframe)
+        # Si une enquête du même nom existe, elle est remplacée
+        survey_collection.surveys = [kept for kept in survey_collection.surveys if kept.name != survey_name]
+        survey_collection.surveys.append(survey)
+        collections_directory = Path(survey_collection.config.get("collections", "collections_directory"))
+        assert collections_directory.is_dir(), (
+            f"{collections_directory} who should be the collections' directory does not exist. "
+            "Fix the option collections_directory in the collections section of your config file."
+            )
+        survey_collection.dump(json_file_path = collections_directory / f"{collection}.json")
 
 
 @temporary_store_decorator(file_name = 'erfs_fpr')

@@ -8,9 +8,11 @@ from openfisca_france_data.erfs.input_data_builder.step_01_pre_processing import
     create_variable_locataire,
     )
 from openfisca_survey_manager.survey_collections import SurveyCollection  # type: ignore
+from openfisca_france_data.utils import stringify_mixed_object_columns
 
 
 log = logging.getLogger(__name__)
+
 
 def build_table_by_name(year, erfs_fpr_survey_collection):
     """Infer names of the survey and data tables."""
@@ -123,7 +125,7 @@ def build_merged_dataframes(temporary_store = None, year = None):
         menages.rename(columns = {'rev_fonciers':'rev_fonciers_bruts'}, inplace = True)
 
     # store household table
-    temporary_store[f"menages_{year}"] = menages
+    temporary_store[f"menages_{year}"] = stringify_mixed_object_columns(menages)
     tables_to_delete = ['eec_menage', 'fpr_menage', 'menages']
     for var in tables_to_delete:
         if var in globals():
@@ -131,7 +133,7 @@ def build_merged_dataframes(temporary_store = None, year = None):
     gc.collect()
 
     # store individual-level table
-    temporary_store[f"individus_{year}_post_01"] = individus
+    temporary_store[f"individus_{year}_post_01"] = stringify_mixed_object_columns(individus)
     tables_to_delete = ['eec_individu', 'fpr_individu']
     for var in tables_to_delete:
         if var in globals():

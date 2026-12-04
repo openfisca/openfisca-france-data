@@ -93,3 +93,9 @@ figures_directory
 *.parquet
 
 .config/
+
+# Sorties des tests locaux (openfisca-survey-manager y écrit des chemins absolus)
+tests/config.ini
+tests/test_parquet_collection.json
+tests/test_parquet_collection_*.h5
+tests/test_parquet_pote/

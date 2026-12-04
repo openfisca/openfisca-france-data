@@ -132,7 +132,7 @@ def famille(temporary_store = None, year = None):
     base['moins_de_15_ans_inclus'] = base.agepf < 16
     base['jeune_non_eligible_rsa'] = (base.agepf >= 16) & (base.agepf < AGE_RSA)
     base['jeune_eligible_rsa'] = base.agepf >= AGE_RSA
-    base['ztsai'].fillna(0, inplace = True)
+    base['ztsai'] = base['ztsai'].fillna(0)
     base['smic55'] = base['ztsai'] >= (smic * 12 * 0.55)  # 55% du smic mensuel brut
     base['famille'] = 0
     base['kid'] = False

@@ -13,7 +13,7 @@ from openfisca_france_data.smic import (
     smic_annuel_net_by_year,
     smic_annuel_imposable_by_year,
     )
-from openfisca_france_data.utils import assert_dtype
+from openfisca_france_data.utils import assert_dtype, stringify_mixed_object_columns
 from openfisca_survey_manager.temporary import temporary_store_decorator
 
 log = logging.getLogger(__name__)
@@ -59,7 +59,7 @@ def build_variables_individuelles(temporary_store = None, year = None):
     assert 'salaire_de_base' in individus.columns , 'salaire de base not in individus'
     assert 'traitement_indiciaire_brut' in individus.columns , 'traitement indiciaire brut not in individus'
     assert 'primes_fonction_publique' in individus.columns , 'primes fonction publique not in individus'
-    temporary_store['individus_{}'.format(year)] = individus
+    temporary_store['individus_{}'.format(year)] = stringify_mixed_object_columns(individus)
     return individus
 
 
@@ -878,7 +878,7 @@ def create_contrat_de_travail(individus, period, salaire_type = 'imposable'):
             individus.loc[(individus[f"spr{suffix}"] == 4), f"sp{suffix}"] = 8 # Inactif pour cause d'invalidité
             individus.loc[(individus[f"spr{suffix}"] == 7), f"sp{suffix}"] = 9 # Autre situation 
             individus.loc[(individus[f"spr{suffix}"] == 9), f"sp{suffix}"] = 0 # Non renseigné
-            individus[f"sp{suffix}"].fillna(0, inplace=True) # Missing values  
+            individus[f"sp{suffix}"] = individus[f"sp{suffix}"].fillna(0) # Missing values  
 
 
     individus['nb_mois_salariat_annee'] = 0
@@ -929,7 +929,7 @@ def create_contrat_de_travail(individus, period, salaire_type = 'imposable'):
     temps_plein = individus.query('(contrat_de_travail == 0) & (salaire > 0)')
     # (temps_plein.salaire > smic).value_counts()
     # temps_plein.query('salaire < 15000').salaire.hist()
-    individus['heures_remunerees_volume'] = 0
+    individus['heures_remunerees_volume'] = 0.0
     # On bascule à temps partiel et on réajuste les heures des temps plein qui ne touche pas le smic
     temps_plein_sous_smic = (
         (individus.contrat_de_travail == 0) &

@@ -226,9 +226,11 @@ def create_traitement_indiciaire_brut(individus, period = None, revenu_type = 'i
 
     if revenu_type == 'imposable':
         assert 'salaire_imposable' in individus.columns
+        individus['salaire_imposable'] = individus['salaire_imposable'].fillna(0)
         salaire_pour_inversion = individus.salaire_imposable
     else:
         assert 'salaire_net' in individus.columns
+        individus['salaire_net'] = individus['salaire_net'].fillna(0)
         salaire_pour_inversion = individus.salaire_net
 
     categorie_salarie = individus.categorie_salarie
@@ -405,16 +407,17 @@ def create_traitement_indiciaire_brut(individus, period = None, revenu_type = 'i
 def create_chomage_brut(individus, period, tax_benefit_system, revenu_type = 'net'):
     assert 'taux_csg_remplacement' in individus
 
-    individus.chomage_imposable.fillna(0, inplace = True)
+    individus['chomage_imposable'] = individus['chomage_imposable'].fillna(0)
     if revenu_type == 'imposable':
         assert 'salaire_imposable' in individus.columns
+        individus['salaire_imposable'] = individus['salaire_imposable'].fillna(0)
         salaire_pour_inversion = individus.salaire_imposable
     elif revenu_type == 'net':
         assert 'salaire_net' in individus.columns
+        individus['salaire_net'] = individus['salaire_net'].fillna(0)
         salaire_pour_inversion = individus.salaire_net
     else :
         raise Exception("revenu_type not implemented")
-    salaire_pour_inversion.fillna(0, inplace = True)
 
     parameters = tax_benefit_system.get_parameters_at_instant(period.start)
     csg = parameters.prelevements_sociaux.contributions_sociales.csg
@@ -463,7 +466,7 @@ def create_chomage_brut(individus, period, tax_benefit_system, revenu_type = 'ne
 
 def create_retraite_brute(individus, period, tax_benefit_system, revenu_type = 'net'):
 
-    individus.retraite_imposable.fillna(0, inplace = True)
+    individus['retraite_imposable'] = individus['retraite_imposable'].fillna(0)
     parameters = tax_benefit_system.get_parameters_at_instant(period.start)
     csg_deductible_retraite = parameters.prelevements_sociaux.contributions_sociales.csg.remplacement.pensions_retraite_invalidite.deductible
     taux_plein = csg_deductible_retraite.taux_plein

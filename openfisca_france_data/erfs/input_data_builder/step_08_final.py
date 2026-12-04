@@ -43,7 +43,7 @@ def final(temporary_store = None, year = None, check = True):
     if check:
         check_structure(final)
 
-    final.statmarit.fillna(2, inplace = True)
+    final['statmarit'] = final['statmarit'].fillna(2)
 
     # activite des fip
     log.info('    gestion des FIP de final')
@@ -51,7 +51,7 @@ def final(temporary_store = None, year = None, check = True):
 
     log.info(set(["choi", "sali", "alr", "rsti"]).difference(set(final_fip.columns)))
     for var in ["choi", "sali", "alr", "rsti"]:
-        final_fip[var].fillna(0, inplace = True)
+        final_fip[var] = final_fip[var].fillna(0)
         assert final_fip[var].notnull().all(), "Some NaN are remaining in column {}".format(var)
 
     final_fip["activite"] = 2  # TODO comment choisr la valeur par défaut ?
